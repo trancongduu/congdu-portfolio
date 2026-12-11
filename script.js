@@ -56,53 +56,29 @@ $(document).ready(function() {
 
 
 
-
-// Lenis scroll smooth
-if (!document.querySelector("html").classList.contains('w-editor')){
+// Lenis scroll smooth (v1.3.30)
+if (!document.documentElement.classList.contains('w-editor')) {
   const lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // https://www.desmos.com/calculator/brs54l4xou
-    direction: 'vertical', // vertical, horizontal
-    gestureDirection: 'vertical', // vertical, horizontal, both
-    smooth: true,
-    smoothTouch: false,
-    touchMultiplier: 2,
-    infinite: false,
-  })
+    autoRaf: true,              // tự chạy vòng lặp, không cần hàm raf() nữa
+    lerp: 0.1,                  // độ mượt, 0.07 = trôi lâu hơn
+    autoToggle: true,
+    stopInertiaOnNavigate: true
+  });
+  window.lenis = lenis;
 
-  // Get scroll value. This is just for testing purposes. Delete this if you're not using the scroll value for anything.
-  // lenis.on('scroll', ({ scroll, limit, velocity, direction, progress }) => {
-  //   console.log({ scroll, limit, velocity, direction, progress })
-  // })
-
-  function raf(time) {
-    lenis.raf(time)
-    requestAnimationFrame(raf)
-  }
-
-  // Grab all elements that have a "data-target" attribute
-  const scrollButtons = document.querySelectorAll('[data-target]');
-
-  // For each element, listen to a "click" event
-  scrollButtons.forEach(button => {
+  // Nút cuộn tới section (data-target)
+  document.querySelectorAll('[data-target]').forEach(button => {
     button.addEventListener('click', e => {
       e.preventDefault();
-
-      // get the DOM element by the ID (data-target value)
-      var target = button.dataset.target,
-          $el = document.getElementById(target.replace('#', ''));
-
-      // Use lenis.scrollTo() to scroll the page to the right element
-      lenis.scrollTo($el, {
-        offset: 0, 
-        immediate: false,
+      const el = document.getElementById(button.dataset.target.replace('#', ''));
+      if (!el) return;
+      lenis.scrollTo(el, {
+        offset: 0,
         duration: 1.5,
-        easing: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), // https://easings.net
+        easing: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
       });
     });
   });
-
-  requestAnimationFrame(raf)
 }
 
 
